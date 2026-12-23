@@ -1,6 +1,6 @@
 {
-  "name": "NyayaSync — Court Case & Advocate Manager",
-  "short_name": "NyayaSync",
+  "name": "DTC Court Cases — DWS-2 Case Diary",
+  "short_name": "DTC Cases",
   "description": "Shared court case diary, hearing calendar, advocate directory, and monthly reports with real-time sync.",
   "start_url": "/",
   "display": "standalone",

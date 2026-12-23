@@ -243,7 +243,7 @@
     const msgText = encodeURIComponent(`Namaste ${adv?.name || ''}, reminder regarding case ${c.case_number} (${c.title}) on ${formatDisplayDate(c.next_date)}.`);
 
     return `
-      <div class="case-actions">
+      <div class="case-actions" onclick="event.stopPropagation()">
         <button class="btn btn-secondary btn-sm" onclick="window.__editCase('${c.id}')">✏️ Edit</button>
         ${phone ? `<a class="btn btn-call btn-sm" href="tel:${esc(phone)}">📞 Call</a>` : ''}
         ${wa ? `<a class="btn btn-whatsapp btn-sm" href="https://wa.me/${esc(wa)}?text=${msgText}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
@@ -256,7 +256,7 @@
     const adv = getAdvocateForCase(c);
     const advPhone = adv?.phone ? ` (${adv.phone})` : '';
     return `
-      <article class="case-card">
+      <article class="case-card" onclick="window.__viewCase('${c.id}')">
         <div class="case-card-top">
           <div>
             <div class="case-num">${esc(c.case_number)} • ${esc(c.case_type || 'Civil')}</div>
@@ -884,7 +884,66 @@
     renderCalendar();
   });
 
+  // Close modals when clicking outside the dialog
+  $$('.modal-backdrop').forEach((backdrop) => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) backdrop.classList.remove('open');
+    });
+  });
+
   // Expose inline action handlers
+  window.__viewCase = (id) => {
+    const c = state.cases.find((x) => x.id === id);
+    if (!c) return;
+    const adv = getAdvocateForCase(c);
+    const phone = adv?.phone || '';
+    const wa = cleanPhone(adv?.whatsapp || phone);
+    const email = adv?.email || '';
+    const msgText = encodeURIComponent(`Namaste ${adv?.name || ''}, reminder regarding case ${c.case_number} (${c.title}) on ${formatDisplayDate(c.next_date)}.`);
+
+    $('#detail-case-num').textContent = `${c.case_number} • ${c.case_type || 'Civil'} • ${c.status || 'Pending'}`;
+    $('#detail-case-title').textContent = c.title;
+    $('#detail-case-body').innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-item">
+          <div class="detail-label">Next Hearing Date</div>
+          <div class="detail-value">${esc(formatDisplayDate(c.next_date))}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Previous Date</div>
+          <div class="detail-value">${esc(c.prev_date ? formatDisplayDate(c.prev_date) : '—')}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Court / Hall</div>
+          <div class="detail-value">${esc(c.court_name || '—')}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Stage / Case Detail</div>
+          <div class="detail-value">${esc(c.stage || '—')}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Assigned Advocate</div>
+          <div class="detail-value">${esc(c.advocate_name || '—')}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Advocate Phone</div>
+          <div class="detail-value">${esc(phone || 'Not saved')}</div>
+        </div>
+        ${c.file_ref ? `<div class="detail-item"><div class="detail-label">Depot / File Ref</div><div class="detail-value">${esc(c.file_ref)}</div></div>` : ''}
+        ${email ? `<div class="detail-item"><div class="detail-label">Advocate Email</div><div class="detail-value">${esc(email)}</div></div>` : ''}
+        ${c.notes ? `<div class="detail-item full"><div class="detail-label">Remarks / Order Notes</div><div class="detail-value">${esc(c.notes)}</div></div>` : ''}
+      </div>
+    `;
+    $('#detail-case-footer').innerHTML = `
+      ${phone ? `<a class="btn btn-call btn-sm" href="tel:${esc(phone)}">📞 Call Advocate</a>` : ''}
+      ${wa ? `<a class="btn btn-whatsapp btn-sm" href="https://wa.me/${esc(wa)}?text=${msgText}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
+      ${email ? `<button class="btn btn-rediff btn-sm" onclick="window.__rediff('${esc(email)}', '${esc(c.case_number + ' - ' + c.title)}')">✉️ Rediffmail</button>` : ''}
+      <div class="spacer"></div>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('modal-case-detail').classList.remove('open'); window.__editCase('${c.id}')">✏️ Edit Case</button>
+    `;
+    openModal('modal-case-detail');
+  };
+
   window.__editCase = (id) => {
     const c = state.cases.find((x) => x.id === id);
     if (c) openCaseModal(c);

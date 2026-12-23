@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="NyayaSync: Shared Court Case Diary, Hearing Calendar, Advocate Phone Directory with Call/WhatsApp/Rediffmail, Excel Import, and Month-Wise Printable Reports." />
+  <meta name="description" content="DTC Court Cases: Shared Court Case Diary, Hearing Calendar, Advocate Phone Directory with Call/WhatsApp/Rediffmail, Excel Import, and Month-Wise Printable Reports." />
   <meta name="theme-color" content="#16233B" />
-  <title>NyayaSync — Court Case & Advocate Manager</title>
+  <title>DTC Court Cases — DWS-2 Case Diary</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2316233B'/%3E%3Cpath d='M64 24v80M36 44h56M44 44l-12 28h24L44 44zm40 0L72 72h24L84 44zM42 104h44' stroke='%23F59E0B' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,8 +20,8 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">⚖️</div>
         <div>
-          <div class="brand-name">NyayaSync</div>
-          <div class="brand-sub">Shared Case Diary</div>
+          <div class="brand-name">DTC Court Cases</div>
+          <div class="brand-sub">DWS-2 Case Diary</div>
         </div>
       </div>
 
@@ -500,6 +500,21 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CASE DETAIL POPUP -->
+  <div class="modal-backdrop" id="modal-case-detail" aria-hidden="true">
+    <div class="modal modal-detail">
+      <div class="modal-header modal-header-accent">
+        <div>
+          <div class="detail-kicker" id="detail-case-num">CASE NO.</div>
+          <h3 id="detail-case-title">Case Title</h3>
+        </div>
+        <button class="btn-close" data-close="modal-case-detail" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="detail-case-body"></div>
+      <div class="modal-footer" id="detail-case-footer"></div>
     </div>
   </div>
 
