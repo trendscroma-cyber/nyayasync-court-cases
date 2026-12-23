@@ -96,6 +96,59 @@ app.post('/api/workspaces', (req, res) => {
   res.status(201).json(getWorkspaceSnapshot(ws.id));
 });
 
+function upsertAdvocateFromCase(workspaceId, body, actor, ts) {
+  const advId = (body.advocate_id || '').trim();
+  const advName = (body.advocate_name || '').trim();
+  const rawPhone = (body.advocate_phone || '').trim();
+  const rawEmail = (body.advocate_email || '').trim();
+  const digits = rawPhone.replace(/\D/g, '');
+  const wa = digits.length === 10 ? `91${digits}` : digits;
+  const formattedPhone = digits.length === 10 ? `+91${digits}` : rawPhone;
+
+  if (advId) {
+    const existingAdv = db.prepare('SELECT * FROM advocates WHERE id = ? AND workspace_id = ?').get(advId, workspaceId);
+    if (existingAdv) {
+      if (rawPhone || rawEmail) {
+        db.prepare('UPDATE advocates SET phone = ?, whatsapp = ?, email = ?, updated_by = ?, updated_at = ? WHERE id = ? AND workspace_id = ?').run(
+          formattedPhone || existingAdv.phone,
+          wa || existingAdv.whatsapp,
+          rawEmail || existingAdv.email,
+          actor,
+          ts,
+          advId,
+          workspaceId
+        );
+      }
+      return { id: existingAdv.id, name: advName || existingAdv.name };
+    }
+  }
+
+  if (!advName) return { id: '', name: '' };
+
+  const byName = db.prepare('SELECT * FROM advocates WHERE workspace_id = ? AND LOWER(name) = LOWER(?)').get(workspaceId, advName);
+  if (byName) {
+    if (rawPhone || rawEmail) {
+      db.prepare('UPDATE advocates SET phone = ?, whatsapp = ?, email = ?, updated_by = ?, updated_at = ? WHERE id = ? AND workspace_id = ?').run(
+        formattedPhone || byName.phone,
+        wa || byName.whatsapp,
+        rawEmail || byName.email,
+        actor,
+        ts,
+        byName.id,
+        workspaceId
+      );
+    }
+    return { id: byName.id, name: byName.name };
+  }
+
+  const newAdvId = makeId('adv');
+  db.prepare(`
+    INSERT INTO advocates (id, workspace_id, name, phone, whatsapp, email, court, specialization, notes, updated_by, updated_at, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(newAdvId, workspaceId, advName, formattedPhone, wa, rawEmail, (body.court_name || '').trim(), 'Panel Advocate', '', actor, ts, ts);
+  return { id: newAdvId, name: advName };
+}
+
 // Add case
 app.post('/api/workspaces/:room/cases', (req, res) => {
   try {
@@ -107,6 +160,7 @@ app.post('/api/workspaces/:room/cases', (req, res) => {
     const id = makeId('case');
     const ts = nowIso();
     const actor = (b.updated_by || 'User').trim();
+    const adv = upsertAdvocateFromCase(ws.id, b, actor, ts);
 
     db.prepare(`
       INSERT INTO cases (
@@ -125,8 +179,8 @@ app.post('/api/workspaces/:room/cases', (req, res) => {
       (b.status || 'Pending').trim(),
       (b.next_date || '').trim(),
       (b.prev_date || '').trim(),
-      (b.advocate_id || '').trim(),
-      (b.advocate_name || '').trim(),
+      adv.id,
+      adv.name,
       (b.client_name || '').trim(),
       (b.opposite_party || '').trim(),
       (b.file_ref || '').trim(),
@@ -155,6 +209,13 @@ app.put('/api/workspaces/:room/cases/:id', (req, res) => {
     const b = req.body || {};
     const ts = nowIso();
     const actor = (b.updated_by || 'User').trim();
+    const adv = upsertAdvocateFromCase(ws.id, {
+      advocate_id: b.advocate_id ?? existing.advocate_id,
+      advocate_name: b.advocate_name ?? existing.advocate_name,
+      advocate_phone: b.advocate_phone,
+      advocate_email: b.advocate_email,
+      court_name: b.court_name ?? existing.court_name,
+    }, actor, ts);
 
     db.prepare(`
       UPDATE cases SET
@@ -172,8 +233,8 @@ app.put('/api/workspaces/:room/cases/:id', (req, res) => {
       (b.status ?? existing.status).trim(),
       (b.next_date ?? existing.next_date).trim(),
       (b.prev_date ?? existing.prev_date).trim(),
-      (b.advocate_id ?? existing.advocate_id).trim(),
-      (b.advocate_name ?? existing.advocate_name).trim(),
+      adv.id,
+      adv.name,
       (b.client_name ?? existing.client_name).trim(),
       (b.opposite_party ?? existing.opposite_party).trim(),
       (b.file_ref ?? existing.file_ref).trim(),

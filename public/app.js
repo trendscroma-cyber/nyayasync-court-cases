@@ -253,6 +253,8 @@
   }
 
   function renderCaseCard(c) {
+    const adv = getAdvocateForCase(c);
+    const advPhone = adv?.phone ? ` (${adv.phone})` : '';
     return `
       <article class="case-card">
         <div class="case-card-top">
@@ -266,7 +268,7 @@
           <div><strong>Next Date:</strong> ${esc(formatDisplayDate(c.next_date))}</div>
           <div><strong>Stage:</strong> ${esc(c.stage || '—')}</div>
           <div><strong>Court:</strong> ${esc(c.court_name || '—')}</div>
-          <div><strong>Advocate:</strong> ${esc(c.advocate_name || '—')}</div>
+          <div><strong>Advocate:</strong> ${esc(c.advocate_name || '—')}${esc(advPhone)}</div>
           ${c.file_ref ? `<div><strong>File Ref:</strong> ${esc(c.file_ref)}</div>` : ''}
           ${c.prev_date ? `<div><strong>Prev Date:</strong> ${esc(formatDisplayDate(c.prev_date))}</div>` : ''}
         </div>
@@ -418,12 +420,13 @@
 
     box.innerHTML = filtered.map((a) => {
       const wa = cleanPhone(a.whatsapp || a.phone);
+      const caseCount = state.cases.filter((c) => c.advocate_id === a.id || (c.advocate_name && c.advocate_name.toLowerCase() === a.name.toLowerCase())).length;
       return `
         <article class="adv-card">
           <div class="adv-header">
             <div>
               <div class="adv-name">${esc(a.name)}</div>
-              <div class="adv-spec">${esc(a.specialization || 'Advocate')}</div>
+              <div class="adv-spec">${esc(a.specialization || 'Advocate')} • <span class="badge badge-primary">${caseCount} case${caseCount === 1 ? '' : 's'}</span></div>
             </div>
             <button class="btn btn-ghost btn-sm" onclick="window.__editAdvocate('${a.id}')">✏️ Edit</button>
           </div>
@@ -519,7 +522,10 @@
       $('#case-prev-date').value = caseObj.prev_date || '';
       $('#case-stage').value = caseObj.stage || '';
       $('#case-status').value = caseObj.status || 'Pending';
-      $('#case-advocate-name').value = caseObj.advocate_name || '';
+      const linkedAdv = getAdvocateForCase(caseObj);
+      $('#case-advocate-name').value = caseObj.advocate_name || linkedAdv?.name || '';
+      $('#case-advocate-phone').value = linkedAdv?.phone || '';
+      $('#case-advocate-email').value = linkedAdv?.email || '';
       $('#case-client').value = caseObj.client_name || '';
       $('#case-opposite').value = caseObj.opposite_party || '';
       $('#case-notes').value = caseObj.notes || '';
@@ -535,7 +541,11 @@
 
   $('#case-advocate-select').addEventListener('change', (e) => {
     const adv = state.advocates.find((a) => a.id === e.target.value);
-    if (adv) $('#case-advocate-name').value = adv.name;
+    if (adv) {
+      $('#case-advocate-name').value = adv.name;
+      $('#case-advocate-phone').value = adv.phone || '';
+      $('#case-advocate-email').value = adv.email || '';
+    }
   });
 
   $('#form-case').addEventListener('submit', async (e) => {
@@ -553,6 +563,8 @@
       status: $('#case-status').value,
       advocate_id: $('#case-advocate-select').value,
       advocate_name: $('#case-advocate-name').value,
+      advocate_phone: $('#case-advocate-phone').value,
+      advocate_email: $('#case-advocate-email').value,
       client_name: $('#case-client').value,
       opposite_party: $('#case-opposite').value,
       notes: $('#case-notes').value,
@@ -834,9 +846,13 @@
   });
 
   $('#btn-add-case-top').addEventListener('click', () => openCaseModal());
+  $('#btn-quick-add-case').addEventListener('click', () => openCaseModal());
+  $('#btn-add-case-toolbar').addEventListener('click', () => openCaseModal());
   $('#btn-add-case-on-date').addEventListener('click', () => openCaseModal(null, state.selectedDate));
   $('#btn-add-advocate').addEventListener('click', () => openAdvocateModal());
+  $('#btn-quick-add-adv').addEventListener('click', () => openAdvocateModal());
   $('#btn-open-import').addEventListener('click', () => openModal('modal-import'));
+  $('#btn-quick-import').addEventListener('click', () => openModal('modal-import'));
   $('#btn-open-share').addEventListener('click', () => openModal('modal-share'));
   $('#btn-open-share-sidebar').addEventListener('click', () => openModal('modal-share'));
   $('#btn-export-excel').addEventListener('click', () => {

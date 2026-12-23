@@ -369,6 +369,17 @@ h1, h2, h3, .report-title {
   color: var(--muted);
 }
 
+.quick-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.quick-actions-bar .btn {
+  white-space: nowrap;
+}
+
 .dashboard-grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
