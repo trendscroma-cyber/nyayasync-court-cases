@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="NyayaSync: Shared Court Case Diary, Hearing Calendar, Advocate Phone Directory with Call/WhatsApp/Rediffmail, Excel Import, and Month-Wise Printable Reports." />
+  <meta name="theme-color" content="#16233B" />
+  <title>NyayaSync — Court Case & Advocate Manager</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2316233B'/%3E%3Cpath d='M64 24v80M36 44h56M44 44l-12 28h24L44 44zm40 0L72 72h24L84 44zM42 104h44' stroke='%23F59E0B' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar (Desktop / Tablet) -->
+    <aside class="sidebar no-print" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⚖️</div>
+        <div>
+          <div class="brand-name">NyayaSync</div>
+          <div class="brand-sub">Shared Case Diary</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard" id="nav-dashboard">
+          <span class="nav-icon">📊</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="cases" id="nav-cases">
+          <span class="nav-icon">📁</span><span>Court Cases</span>
+        </button>
+        <button class="nav-item" data-view="calendar" id="nav-calendar">
+          <span class="nav-icon">📅</span><span>Case Calendar</span>
+        </button>
+        <button class="nav-item" data-view="advocates" id="nav-advocates">
+          <span class="nav-icon">📞</span><span>Advocate Directory</span>
+        </button>
+        <button class="nav-item" data-view="monthly" id="nav-monthly">
+          <span class="nav-icon">🖨️</span><span>Monthly Report</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sync-card" id="sidebar-sync-card">
+          <div class="sync-row">
+            <span class="sync-dot" id="sync-dot"></span>
+            <span class="sync-label" id="sync-status-text">Syncing...</span>
+          </div>
+          <div class="room-code-display">Room: <strong id="display-room-code">NYAYA-MAIN</strong></div>
+          <button class="btn btn-secondary btn-sm btn-full" id="btn-open-share-sidebar">Share &amp; Sync Room</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrap">
+      <!-- Top Header -->
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <span class="mobile-room-pill" id="mobile-room-pill">Room: NYAYA-MAIN</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-open-share" title="Share workspace with friend">
+            <span>🔗</span> <span class="hide-xs">Share</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-open-import" title="Import Excel or CSV">
+            <span>📥</span> <span class="hide-xs">Import Excel</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="btn-add-case-top">
+            <span>+</span> <span>Add Case</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- VIEW 1: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="kpi-grid" id="dashboard-kpis">
+            <div class="kpi-card kpi-primary">
+              <div class="kpi-label">Total Court Cases</div>
+              <div class="kpi-value" id="kpi-total">0</div>
+              <div class="kpi-meta" id="kpi-total-meta">All files in workspace</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending / Active</div>
+              <div class="kpi-value" id="kpi-pending">0</div>
+              <div class="kpi-meta">Ongoing hearings</div>
+            </div>
+            <div class="kpi-card kpi-accent">
+              <div class="kpi-label">Today's Hearings</div>
+              <div class="kpi-value" id="kpi-today">0</div>
+              <div class="kpi-meta" id="kpi-today-date">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Next 7 Days</div>
+              <div class="kpi-value" id="kpi-week">0</div>
+              <div class="kpi-meta">Upcoming dates</div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Upcoming Hearings</h2>
+                <button class="btn btn-ghost btn-sm" data-goto="calendar">Open Calendar →</button>
+              </div>
+              <div id="dashboard-upcoming-list" class="stack-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Shared Sync Activity</h2>
+                <span class="badge badge-neutral" id="activity-user-badge">You</span>
+              </div>
+              <div id="dashboard-activity-list" class="activity-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: COURT CASES -->
+        <section class="view" id="view-cases">
+          <div class="toolbar">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="search" id="cases-search" placeholder="Search case no., parties, court, advocate, file ref..." />
+            </div>
+            <div class="filter-group">
+              <select id="cases-status-filter" aria-label="Filter by status">
+                <option value="ALL">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Disposed">Disposed</option>
+                <option value="Stayed">Stayed</option>
+                <option value="Adjourned">Adjourned</option>
+              </select>
+              <select id="cases-type-filter" aria-label="Filter by case type">
+                <option value="ALL">All Types</option>
+                <option value="Civil">Civil</option>
+                <option value="Criminal">Criminal</option>
+                <option value="Writ">Writ</option>
+                <option value="Service / CAT">Service / CAT</option>
+                <option value="Labour">Labour</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Family">Family</option>
+                <option value="Revenue">Revenue</option>
+                <option value="Other">Other</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btn-export-excel">📤 Export Excel</button>
+            </div>
+          </div>
+
+          <div id="cases-list" class="cases-grid"></div>
+        </section>
+
+        <!-- VIEW 3: CASE CALENDAR -->
+        <section class="view" id="view-calendar">
+          <div class="calendar-layout">
+            <div class="panel calendar-panel">
+              <div class="calendar-header">
+                <div class="calendar-title-group">
+                  <h2 id="calendar-month-label">December 2026</h2>
+                  <span class="badge badge-primary" id="calendar-month-total">0 hearings</span>
+                </div>
+                <div class="calendar-controls">
+                  <button class="btn btn-secondary btn-sm" id="cal-prev" aria-label="Previous Month">◀</button>
+                  <button class="btn btn-secondary btn-sm" id="cal-today">Today</button>
+                  <button class="btn btn-secondary btn-sm" id="cal-next" aria-label="Next Month">▶</button>
+                </div>
+              </div>
+              <div class="calendar-weekdays">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+              </div>
+              <div class="calendar-grid" id="calendar-grid"></div>
+            </div>
+
+            <div class="panel calendar-detail-panel">
+              <div class="panel-header">
+                <h2 id="selected-date-heading">Select a Date</h2>
+                <button class="btn btn-primary btn-sm" id="btn-add-case-on-date">+ Add on Date</button>
+              </div>
+              <div id="selected-date-cases" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: ADVOCATE DIRECTORY -->
+        <section class="view" id="view-advocates">
+          <div class="toolbar">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="search" id="advocates-search" placeholder="Search advocate name, phone, court, specialization..." />
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-add-advocate">+ Add Advocate</button>
+          </div>
+          <div id="advocates-list" class="advocates-grid"></div>
+        </section>
+
+        <!-- VIEW 5: MONTHLY REPORT -->
+        <section class="view" id="view-monthly">
+          <div class="toolbar no-print">
+            <div class="filter-group">
+              <label for="report-month" class="sr-only">Month</label>
+              <input type="month" id="report-month" />
+              <select id="report-status-filter" aria-label="Filter report status">
+                <option value="ALL">All Statuses</option>
+                <option value="Pending">Pending Only</option>
+                <option value="Disposed">Disposed Only</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <button class="btn btn-secondary btn-sm" id="btn-share-report">📤 Share Report</button>
+              <button class="btn btn-primary btn-sm" id="btn-print-report">🖨️ Print / Save PDF</button>
+            </div>
+          </div>
+
+          <div class="panel report-sheet" id="report-sheet">
+            <div class="report-header">
+              <div>
+                <div class="report-kicker">COURT CASE REGISTER — MONTH-WISE REPORT</div>
+                <h2 class="report-title" id="report-title">December 2026</h2>
+                <div class="report-subtitle" id="report-subtitle">Workspace: NYAYA-MAIN • Generated on —</div>
+              </div>
+              <div class="report-stats" id="report-stats"></div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Next Date</th>
+                    <th>Case No. &amp; Title</th>
+                    <th>Court &amp; Type</th>
+                    <th>Stage / Status</th>
+                    <th>Advocate</th>
+                    <th>File Ref / Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="report-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav no-print" aria-label="Mobile Navigation">
+      <button class="bottom-nav-item active" data-view="dashboard">
+        <span>📊</span><small>Home</small>
+      </button>
+      <button class="bottom-nav-item" data-view="cases">
+        <span>📁</span><small>Cases</small>
+      </button>
+      <button class="bottom-nav-item" data-view="calendar">
+        <span>📅</span><small>Calendar</small>
+      </button>
+      <button class="bottom-nav-item" data-view="advocates">
+        <span>📞</span><small>Advocates</small>
+      </button>
+      <button class="bottom-nav-item" data-view="monthly">
+        <span>🖨️</span><small>Monthly</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: ADD / EDIT CASE -->
+  <div class="modal-backdrop" id="modal-case" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-case-title">Add Court Case</h3>
+        <button class="btn-close" data-close="modal-case" aria-label="Close">✕</button>
+      </div>
+      <form id="form-case" class="modal-body">
+        <input type="hidden" id="case-id" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="case-number">Case Number *</label>
+            <input type="text" id="case-number" required placeholder="e.g. CS/1042/2026" />
+          </div>
+          <div class="form-field">
+            <label for="case-type">Case Type</label>
+            <select id="case-type">
+              <option value="Civil">Civil</option>
+              <option value="Criminal">Criminal</option>
+              <option value="Writ">Writ</option>
+              <option value="Service / CAT">Service / CAT</option>
+              <option value="Labour">Labour</option>
+              <option value="Commercial">Commercial</option>
+              <option value="Family">Family</option>
+              <option value="Revenue">Revenue</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label for="case-title">Case Title / Parties *</label>
+            <input type="text" id="case-title" required placeholder="e.g. Ramesh Kumar vs. Suresh Gupta" />
+          </div>
+          <div class="form-field">
+            <label for="case-court">Court Name / Hall</label>
+            <input type="text" id="case-court" placeholder="e.g. District Judge - Hall 12" />
+          </div>
+          <div class="form-field">
+            <label for="case-file-ref">Physical File / Rack Ref</label>
+            <input type="text" id="case-file-ref" placeholder="e.g. Rack-A / File-12" />
+          </div>
+          <div class="form-field">
+            <label for="case-next-date">Next Hearing Date</label>
+            <input type="date" id="case-next-date" />
+          </div>
+          <div class="form-field">
+            <label for="case-prev-date">Previous Date</label>
+            <input type="date" id="case-prev-date" />
+          </div>
+          <div class="form-field">
+            <label for="case-stage">Stage</label>
+            <input type="text" id="case-stage" placeholder="e.g. Arguments, Evidence, Notice" />
+          </div>
+          <div class="form-field">
+            <label for="case-status">Status</label>
+            <select id="case-status">
+              <option value="Pending">Pending</option>
+              <option value="Adjourned">Adjourned</option>
+              <option value="Stayed">Stayed</option>
+              <option value="Disposed">Disposed</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="case-advocate-select">Assigned Advocate</label>
+            <select id="case-advocate-select">
+              <option value="">-- Select Advocate --</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="case-advocate-name">Or Type Advocate Name</label>
+            <input type="text" id="case-advocate-name" placeholder="Advocate name" />
+          </div>
+          <div class="form-field">
+            <label for="case-client">Client / Petitioner</label>
+            <input type="text" id="case-client" placeholder="Client name" />
+          </div>
+          <div class="form-field">
+            <label for="case-opposite">Opposite Party</label>
+            <input type="text" id="case-opposite" placeholder="Respondent / Opposite party" />
+          </div>
+          <div class="form-field full">
+            <label for="case-notes">Case Notes / Order Summary</label>
+            <textarea id="case-notes" rows="3" placeholder="Important instructions, documents needed, or last order summary..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger btn-sm hidden" id="btn-delete-case">Delete Case</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-ghost" data-close="modal-case">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Case</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT ADVOCATE -->
+  <div class="modal-backdrop" id="modal-advocate" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-advocate-title">Add Advocate</h3>
+        <button class="btn-close" data-close="modal-advocate" aria-label="Close">✕</button>
+      </div>
+      <form id="form-advocate" class="modal-body">
+        <input type="hidden" id="adv-id" />
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="adv-name">Advocate Name *</label>
+            <input type="text" id="adv-name" required placeholder="e.g. Adv. Rajesh Sharma" />
+          </div>
+          <div class="form-field">
+            <label for="adv-phone">Phone Number *</label>
+            <input type="tel" id="adv-phone" required placeholder="+91 9811223344" />
+          </div>
+          <div class="form-field">
+            <label for="adv-whatsapp">WhatsApp Number</label>
+            <input type="tel" id="adv-whatsapp" placeholder="Same as phone if blank" />
+          </div>
+          <div class="form-field full">
+            <label for="adv-email">Rediffmail / Email Address</label>
+            <input type="email" id="adv-email" placeholder="name@rediffmail.com" />
+          </div>
+          <div class="form-field">
+            <label for="adv-court">Primary Court / Chamber</label>
+            <input type="text" id="adv-court" placeholder="e.g. District Court, Saket" />
+          </div>
+          <div class="form-field">
+            <label for="adv-spec">Specialization</label>
+            <input type="text" id="adv-spec" placeholder="e.g. Civil & Property" />
+          </div>
+          <div class="form-field full">
+            <label for="adv-notes">Notes</label>
+            <textarea id="adv-notes" rows="2" placeholder="Chamber number, availability..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger btn-sm hidden" id="btn-delete-adv">Delete</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-ghost" data-close="modal-advocate">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Advocate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXCEL / CSV IMPORT -->
+  <div class="modal-backdrop" id="modal-import" aria-hidden="true">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Import Cases from Excel / CSV</h3>
+        <button class="btn-close" data-close="modal-import" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="helper-text">
+          Upload your <strong>.xlsx</strong>, <strong>.xls</strong>, or <strong>.csv</strong> file. We will read the columns and let you map them before importing into your shared workspace.
+        </p>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" />
+          <div class="upload-prompt">
+            <span class="upload-icon">📊</span>
+            <strong>Click to choose Excel / CSV file</strong>
+            <small>Supports .xlsx, .xls, .csv</small>
+          </div>
+        </div>
+
+        <div id="import-mapping-section" class="hidden">
+          <div class="import-summary" id="import-file-summary"></div>
+          <div class="form-grid mapping-grid" id="import-mapping-grid"></div>
+          <div class="preview-box" id="import-preview-box"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close="modal-import">Cancel</button>
+        <button type="button" class="btn btn-primary hidden" id="btn-confirm-import">Import All Rows</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SHARE & SYNC WORKSPACE -->
+  <div class="modal-backdrop" id="modal-share" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Share &amp; Sync with Friend</h3>
+        <button class="btn-close" data-close="modal-share" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="user-display-name">Your Name (shown on edits)</label>
+          <div class="inline-input">
+            <input type="text" id="user-display-name" placeholder="e.g. Amit or Friend" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-save-username">Save</button>
+          </div>
+        </div>
+
+        <div class="share-box">
+          <div class="share-box-label">Current Shared Room Code</div>
+          <div class="share-code-big" id="share-modal-room">NYAYA-MAIN</div>
+          <p class="helper-text">Anyone who opens this link or joins this Room Code sees the exact same cases and edits sync live between both phones.</p>
+          <div class="share-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-share-link">📋 Copy Share Link</button>
+            <button type="button" class="btn btn-whatsapp btn-sm" id="btn-whatsapp-share-link">💬 Share on WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="divider-or"><span>OR</span></div>
+
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="join-room-input">Join Friend's Room Code</label>
+            <div class="inline-input">
+              <input type="text" id="join-room-input" placeholder="e.g. NYAYA-4821" style="text-transform: uppercase;" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-join-room">Join Room</button>
+            </div>
+          </div>
+          <div class="form-field full">
+            <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-create-new-room">✨ Create a Brand New Private Shared Room</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

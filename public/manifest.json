@@ -1,0 +1,16 @@
+{
+  "name": "NyayaSync — Court Case & Advocate Manager",
+  "short_name": "NyayaSync",
+  "description": "Shared court case diary, hearing calendar, advocate directory, and monthly reports with real-time sync.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F5F1",
+  "theme_color": "#16233B",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2316233B'/%3E%3Cpath d='M64 24v80M36 44h56M44 44l-12 28h24L44 44zm40 0L72 72h24L84 44zM42 104h44' stroke='%23F59E0B' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}
